@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SUMMER CALCULATOR WITH FULL SOUND EFFECTS</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #E8F5E9 0%, #C8E6C9 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* 여름 분위기 데코 요소 */
+        body::before {
+            content: "🌴";
+            position: absolute;
+            font-size: 120px;
+            bottom: -20px;
+            left: -20px;
+            opacity: 0.15;
+            transform: rotate(15deg);
+            pointer-events: none;
+        }
+
+        body::after {
+            content: "🌊";
+            position: absolute;
+            font-size: 100px;
+            top: -20px;
+            right: -20px;
+            opacity: 0.12;
+            transform: rotate(-10deg);
+            pointer-events: none;
+        }
+
+        /* 전체를 감싸는 바깥 박스 */
+        .calculator-outer {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            width: 100%;
+            max-width: 400px;
+            border-radius: 32px;
+            box-shadow: 0 20px 40px rgba(46, 125, 50, 0.15);
+            padding: 25px;
+            border: 2px solid #A5D6A7;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        /* 상단 타이틀 */
+        .header-title {
+            font-size: 26px;
+            font-weight: 900;
+            color: #1B5E20;
+            text-align: center;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            padding-bottom: 5px;
+            border-bottom: 2px dashed #A5D6A7;
+        }
+
+        /* 통합 디스플레이 박스 */
+        .display-container {
+            width: 100%;
+            background-color: #ffffff;
+            border: 2px solid #C8E6C9;
+            border-radius: 16px;
+            padding: 15px 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-height: 110px;
+            box-shadow: inset 0 4px 8px rgba(0, 0, 0, 0.02);
+        }
+
+        /* 실시간 수식 창 */
+        .formula-screen {
+            text-align: right;
+            font-size: 14px;
+            font-weight: 600;
+            color: #66BB6A;
+            min-height: 24px;
+            word-wrap: break-word;
+            word-break: break-all;
+        }
+
+        /* 현재 입력값 및 최신 결과 화면 */
+        .display-screen {
+            text-align: right;
+            font-size: 32px;
+            font-weight: 700;
+            color: #2E7D32;
+            word-wrap: break-word;
+            word-break: break-all;
+        }
+
+        .button-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+
+        .btn {
+            border: none;
+            outline: none;
+            padding: 16px 0;
+            font-size: 20px;
+            font-weight: 700;
+            border-radius: 14px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        }
+
+        .btn:active {
+            transform: scale(0.95);
+            box-shadow: 0 2px 3px rgba(0, 0, 0, 0.05);
+        }
+
+        /* 오직 숫자만 흰색 바탕 */
+        .btn-number {
+            background-color: #ffffff;
+            color: #37474F;
+            border: 1px solid #E8F5E9;
+        }
+        .btn-number:hover {
+            background-color: #F1F8E9;
+        }
+
+        /* 숫자를 제외한 모든 연산/기능 유색 적용 */
+        .btn-function {
+            background-color: #C8E6C9;
+            color: #1B5E20;
+        }
+        .btn-function:hover {
+            background-color: #A5D6A7;
+        }
+
+        .btn-operator {
+            background-color: #4CAF50;
+            color: #ffffff;
+        }
+        .btn-operator:hover {
+            background-color: #43A047;
+        }
+
+        .btn-equal {
+            background-color: #2E7D32;
+            color: #ffffff;
+        }
+        .btn-equal:hover {
+            background-color: #1B5E20;
+        }
+
+        /* 하단 전체 계산기록 창 스타일 */
+        .history-panel {
+            background-color: #ffffff;
+            border: 2px solid #C8E6C9;
+            border-radius: 16px;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .history-label {
+            font-size: 13px;
+            font-weight: 800;
+            color: #2E7D32;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            border-bottom: 1px dashed #C8E6C9;
+            padding-bottom: 6px;
+        }
+
+        .history-log-box {
+            max-height: 120px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            padding-right: 4px;
+        }
+
+        /* 각각의 계산 완료된 줄 */
+        .history-item {
+            font-size: 14px;
+            font-weight: 600;
+            color: #555555;
+            text-align: right;
+            padding: 4px 6px;
+            border-bottom: 1px solid #F1F8E9;
+            word-wrap: break-word;
+            word-break: break-all;
+            animation: fadeIn 0.25s ease-out;
+        }
+
+        .history-item span {
+            color: #1B5E20;
+            font-weight: 700;
+        }
+
+        .no-history-text {
+            font-size: 13px;
+            color: #999999;
+            text-align: center;
+            padding: 20px 0;
+            font-style: italic;
+        }
+
+        /* 스크롤바 디자인 */
+        .history-log-box::-webkit-scrollbar {
+            width: 5px;
+        }
+        .history-log-box::-webkit-scrollbar-thumb {
+            background-color: #A5D6A7;
+            border-radius: 4px;
+        }
+
+        /* 맨 하단 성함 */
+        .footer-name {
+            font-size: 13px;
+            font-weight: 700;
+            color: #2E7D32;
+            text-align: center;
+            letter-spacing: 4px;
+            margin-top: 5px;
+            opacity: 0.8;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="calculator-outer">
+        <!-- 상단 타이틀 -->
+        <div class="header-title">CALCULATOR</div>
+        
+        <!-- 디스플레이 -->
+        <div class="display-container">
+            <div class="formula-screen" id="formula"></div>
+            <div class="display-screen" id="display">0</div>
+        </div>
+        
+        <!-- 계산기 버튼 레이아웃 -->
+        <div class="button-grid">
+            <button class="btn btn-function" onclick="clearDisplay()">AC</button>
+            <button class="btn btn-function" onclick="toggleSign()">+/-</button>
+            <button class="btn btn-function" onclick="inputOperator('%')">%</button>
+            <button class="btn btn-operator" onclick="inputOperator('/')">÷</button>
+            
+            <button class="btn btn-number" onclick="inputNumber('7')">7</button>
+            <button class="btn btn-number" onclick="inputNumber('8')">8</button>
+            <button class="btn btn-number" onclick="inputNumber('9')">9</button>
+            <button class="btn btn-operator" onclick="inputOperator('*')">×</button>
+            
+            <button class="btn btn-number" onclick="inputNumber('4')">4</button>
+            <button class="btn btn-number" onclick="inputNumber('5')">5</button>
+            <button class="btn btn-number" onclick="inputNumber('6')">6</button>
+            <button class="btn btn-operator" onclick="inputOperator('-')">-</button>
+            
+            <button class="btn btn-number" onclick="inputNumber('1')">1</button>
+            <button class="btn btn-number" onclick="inputNumber('2')">2</button>
+            <button class="btn btn-number" onclick="inputNumber('3')">3</button>
+            <button class="btn btn-operator" onclick="inputOperator('+')">+</button>
+            
+            <button class="btn btn-number" style="grid-column: span 2;" onclick="inputNumber('0')">0</button>
+            <button class="btn btn-number" onclick="inputDecimal('.')">.</button>
+            <button class="btn btn-operator btn-equal" onclick="calculate()">=</button>
+        </div>
+
+        <!-- 하단 전체 계산기록 창 배치 -->
+        <div class="history-panel">
+            <div class="history-label">📋 전체 계산 기록 (AC 입력 전까지 유지)</div>
+            <div class="history-log-box" id="historyLogBox">
+                <div class="no-history-text" id="noHistory">아직 기록된 계산이 없습니다.</div>
+            </div>
+        </div>
+
+        <!-- 맨 하단 성함 표기 -->
+        <div class="footer-name">최연서</div>
+    </div>
+
+    <script>
+        let currentInput = '0';      
+        let cumulativeFormula = ''; 
+        let isCalculationOver = false; 
+
+        const display = document.getElementById('display');
+        const formulaDisplay = document.getElementById('formula');
+        const historyLogBox = document.getElementById('historyLogBox');
+        const noHistory = document.getElementById('noHistory');
+
+        // 오디오 컨텍스트 객체 생성 (사용자 입력 시 동적 음향 합성용)
+        let audioCtx = null;
+
+        // [신규 추가] 일반 버튼을 누를 때마다 짧은 '틱' 소리를 내는 함수
+        function playClickSound() {
+            try {
+                if (!audioCtx) {
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                
+                // 아주 짧고 청량한 주파수 신호 생성
+                let osc = audioCtx.createOscillator();
+                let gain = audioCtx.createGain();
+                
+                osc.type = 'sine'; // 부드러운 사인파 사인음
+                osc.frequency.setValueAtTime(600, audioCtx.currentTime); // 600Hz의 경쾌한 음 높이
+                
+                // 소리가 뚝 끊기지 않고 자연스럽게 감쇄되도록 설정 (볼륨 조절)
+                gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.05);
+                
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.05); // 0.05초 동안만 아주 짧게 재생
+            } catch (e) {
+                console.log("AudioContext를 지원하지 않거나 제한된 브라우저입니다.");
+            }
+        }
+
+        // 등호(=) 버튼 입력 시 목소리를 출력하는 함수
+        function playVoiceNotification() {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance("계산이 시작됩니다");
+                utterance.lang = 'ko-KR';
+                utterance.rate = 1.0;     
+                utterance.pitch = 1.0;    
+                window.speechSynthesis.speak(utterance);
+            }
+        }
+
+        function updateDisplay() {
+            display.innerText = currentInput;
+            formulaDisplay.innerText = cumulativeFormula;
+        }
+
+        function inputNumber(number) {
+            playClickSound(); // 효과음 가동
+            if (isCalculationOver) {
+                isCalculationOver = false;
+                currentInput = number;
+            } else {
+                if (currentInput === '0') {
+                    currentInput = number;
+                } else {
+                    currentInput += number;
+                }
+            }
+            updateDisplay();
+        }
+
+        function inputDecimal(dot) {
+            playClickSound(); // 효과음 가동
+            if (isCalculationOver) {
+                currentInput = '0.';
+                isCalculationOver = false;
+                updateDisplay();
+                return;
+            }
+            if (!currentInput.includes(dot)) {
+                currentInput += dot;
+            }
+            updateDisplay();
+        }
+
+        function inputOperator(operatorSymbol) {
+            playClickSound(); // 효과음 가동
+            let visualSymbol = operatorSymbol;
+            if (operatorSymbol === '*') visualSymbol = '×';
+            if (operatorSymbol === '/') visualSymbol = '÷';
+
+            if (currentInput === '0' && cumulativeFormula === '') {
+                cumulativeFormula = '0 ' + visualSymbol + ' ';
+            } else {
+                if (isCalculationOver) {
+                    cumulativeFormula = currentInput + ' ' + visualSymbol + ' ';
+                    isCalculationOver = false;
+                } else {
+                    cumulativeFormula += ' ' + currentInput + ' ' + visualSymbol + ' ';
+                }
+            }
+            currentInput = '0';
+            updateDisplay();
+        }
+
+        function calculate() {
+            if (isCalculationOver || cumulativeFormula === '') return;
+
+            // 등호 버튼은 틱 소리 대신 말소리(TTS) 출력
+            playVoiceNotification();
+
+            let finalFormulaString = cumulativeFormula + ' ' + currentInput;
+            let evalFormula = finalFormulaString.replace(/×/g, '*').replace(/÷/g, '/');
+            
+            try {
+                let result = eval(evalFormula);
+                let formattedResult = `${parseFloat(result.toFixed(7))}`;
+                
+                cumulativeFormula = finalFormulaString + ' =';
+                currentInput = formattedResult;
+                isCalculationOver = true;
+
+                if (noHistory) noHistory.remove(); 
+                
+                const logItem = document.createElement('div');
+                logItem.className = 'history-item';
+                logItem.innerHTML = `${finalFormulaString} = <span>${formattedResult}</span>`;
+                
+                historyLogBox.appendChild(logItem);
+                historyLogBox.scrollTop = historyLogBox.scrollHeight;
+
+            } catch (error) {
+                currentInput = 'Error';
+                cumulativeFormula = '';
+            }
+            updateDisplay();
+        }
+
+        function toggleSign() {
+            playClickSound(); // 효과음 가동
+            if (currentInput !== '0') {
+                currentInput = (parseFloat(currentInput) * -1).toString();
+                updateDisplay();
+            }
+        }
+
+        function clearDisplay() {
+            playClickSound(); // 효과음 가동
+            currentInput = '0';
+            cumulativeFormula = '';
+            isCalculationOver = false;
+            updateDisplay();
+            
+            historyLogBox.innerHTML = '<div class="no-history-text" id="noHistory">아직 기록된 계산이 없습니다.</div>';
+        }
+    </script>
+</body>
+</html>
